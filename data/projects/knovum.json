@@ -9,17 +9,15 @@
     "extend-agents"
   ],
   "platforms": [
-    "macos",
-    "windows"
+    "macos"
   ],
   "hardware": [
-    "apple-silicon",
-    "cpu"
+    "apple-silicon"
   ],
   "local_mode": "local",
   "compatibility": [
-    "Transcribes audio and video on device with the bundled whisper.cpp worker or Qwen3-ASR through audio.cpp with Silero VAD, and stores speaker labels with timestamped segments.",
-    "Indexes the library with Qwen3-Embedding-0.6B through Candle and ONNX Runtime, so keyword and semantic search need no model server; embeddings and transcription use Metal on Apple Silicon.",
+    "Transcribes audio and video on device with the bundled whisper.cpp worker or Qwen3-ASR through audio.cpp with Silero VAD, storing timestamped segments; speaker labels come from a separate diarization step with sherpa-onnx (pyannote 3.0 and 3D-Speaker models, capped at 2 hours of mono 16 kHz audio).",
+    "Indexes the library with Qwen3-Embedding-0.6B through Candle, so keyword and semantic search need no model server; embeddings and transcription use Metal on Apple Silicon.",
     "Serves OCR, speech synthesis and image tools from on-device models, and answers or generation run on a configured provider, including Ollama and any OpenAI-compatible endpoint.",
     "Publishes the Space over a loopback-only MCP server and connects outbound MCP servers as agent extensions."
   ],
@@ -27,9 +25,11 @@
     "Release builds cover macOS 14+ on Apple Silicon and Intel and Windows 10 version 2004+ x64; Linux and Windows ARM are outside the release scope.",
     "On-device capabilities download their model weights on first use rather than during installation, and a missing model is reported before the feature runs.",
     "AI answers and generated content need a model connection, local or cloud; editing, organization, search, transcription and OCR work without one.",
-    "Desktop builds send one anonymous app-start event per installation per UTC day by default, carrying an installation UUID, app version, platform and event name, with an opt-out on the About settings page.",
+    "Desktop builds send at most one app-start event per UTC day by default, carrying a persistent installation UUID, app version, platform and event name; it is not anonymous, only builds configured with an analytics endpoint can send it, and an opt-out sits on the About settings page.",
     "The library is single-user and local, with no sync service or shared workspace.",
-    "Release packaging generates signed updater artifacts, and the update endpoint and signing key come from release CI configuration rather than source control, so in-app update behavior depends on how a given release was published."
+    "Release packaging generates signed updater artifacts, and the update endpoint and signing key come from release CI configuration rather than source control, so in-app update behavior depends on how a given release was published.",
+    "Only the Apple Silicon path is verified on physical contributor hardware; Intel macOS and Windows x64 builds ship from CI packaging without manual machine testing.",
+    "The macOS disk images are not notarized by Apple and the Windows installer is not Authenticode-signed, so first launch shows Gatekeeper and SmartScreen warnings; updater artifacts are minisign-signed instead."
   ],
   "license": {
     "spdx": "MIT",
@@ -57,5 +57,5 @@
       "note": "Updater artifact generation for production releases, updater endpoint and signing keys supplied by release CI, and updater-disabled QA packages."
     }
   ],
-  "last_reviewed": "2026-12-03"
+  "last_reviewed": "2026-12-04"
 }
